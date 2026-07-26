@@ -29,6 +29,27 @@ import {
 // Config Types
 import { MCPServerConfig, MCPConfig, HyperAgentConfig } from "./config";
 
+// Control Loop Types
+import {
+  ActuatorFn,
+  ActuatorResult,
+  ControlDecision,
+  ControlDecisionAction,
+  ControllerFn,
+  ControlLoopAgent,
+  ControlLoopConfig,
+  ControlLoopContext,
+  ControlLoopFeedbackConfig,
+  ControlLoopFlowControl,
+  ControlLoopIterationKind,
+  ControlLoopIterationRecord,
+  ControlLoopResult,
+  ControlLoopStatus,
+  GateDecision,
+  GateFn,
+  SensorFn,
+} from "./control-loop/types";
+
 // Browser Provider Types
 import BrowserProvider from "./browser-providers/types";
 
@@ -61,6 +82,25 @@ export {
   MCPServerConfig,
   MCPConfig,
   HyperAgentConfig,
+
+  // Control Loop Types
+  ActuatorFn,
+  ActuatorResult,
+  ControlDecision,
+  ControlDecisionAction,
+  ControllerFn,
+  ControlLoopAgent,
+  ControlLoopConfig,
+  ControlLoopContext,
+  ControlLoopFeedbackConfig,
+  ControlLoopFlowControl,
+  ControlLoopIterationKind,
+  ControlLoopIterationRecord,
+  ControlLoopResult,
+  ControlLoopStatus,
+  GateDecision,
+  GateFn,
+  SensorFn,
 
   // Browser Provider Types
   BrowserProvider,

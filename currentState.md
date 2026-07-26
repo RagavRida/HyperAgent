@@ -472,6 +472,16 @@ debug/
 
 ---
 
+## 15. Control Loop Primitive (`src/control-loop/`)
+
+Convergence-style orchestration (sense → decide → act) for incremental agent work, driving toward a declared **set point**:
+
+- **Sensor** measures remaining work (empty = converged); **controller** picks one item per iteration (FIFO default, customizable, can hold/stop); **actuator** applies one change, usually via a HyperAgent task.
+- **Golden patterns** and a **feedback file** (re-read every iteration) steer actuator prompts via `buildLoopGuidance`; **gates** provide bounded flow control (e.g. hold while output awaits review), with iteration/failure/hold caps bounding every run.
+- Depends only on the structural `ControlLoopAgent` contract ([src/types/control-loop/types.ts](src/types/control-loop/types.ts)), so loop mechanics are covered by a deterministic, browser-free probe ([scripts/test-control-loop.ts](scripts/test-control-loop.ts)). Worked example: [examples/control-loop/hn-worklist](examples/control-loop/hn-worklist/run-control-loop.ts).
+
+---
+
 ## Next Steps: Performance & Accuracy Improvements
 
 Based on Stagehand and Skyvern analysis, key opportunities:

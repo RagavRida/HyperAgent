@@ -12,4 +12,5 @@
 ## Domain Boundaries
 - Keep agent/action contracts under `src/types/agent/*`.
 - Keep browser provider contracts under `src/types/browser-providers/*`.
+- Keep control loop contracts under `src/types/control-loop/*`.
 - Keep config/runtime flags in `src/types/config.ts` and synchronize changes with callers.

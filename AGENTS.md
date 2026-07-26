@@ -9,13 +9,14 @@
 - `types/` centralizes config, browser provider, agent state/action definitions (including `cdpActions`, visual/streaming/cache flags). Add interfaces here before wiring features elsewhere.
 - `utils/` collects shared helpers (`ErrorEmitter`, retry/sleep, markdown conversion, DOM settle logic); prefer reuse over reimplementation.
 - `custom-actions/` is the extension point for domain-specific capabilities; register via `HyperAgentConfig.customActions` and avoid the reserved `complete` action type.
+- `control-loop/` hosts the opt-in `ControlLoop` primitive (sense → decide → act toward a set point, with golden patterns, feedback files, and flow-control gates); it depends only on the structural `ControlLoopAgent` contract in `types/control-loop/`.
 - `cli/` powers the CLI entrypoint (`src/cli/index.ts`); repo `index.ts` is the package entry.
 - `scripts/` holds ts-node smoke probes and integration harnesses (`test-page-ai.ts`, `test-async.ts`, `test-page-iframes.ts`, `run-webvoyager-eval.ts`, etc.).
 - `examples/`, `docs/`, and `assets/` provide reference flows and media—update alongside API or UX changes. `currentState.md` should mirror major architectural shifts.
 - `evals/` stores baseline datasets; do not hand-edit generated outputs. `dist/` and `cli.sh` are generated—modify source, then run `yarn build` rather than editing them directly.
 
 ## Directory-Scoped AGENTS Files
-- Additional `AGENTS.md` files exist in key subdirectories (`src/`, `src/agent/`, `src/cdp/`, `src/context-providers/`, `src/browser-providers/`, `src/llm/`, `src/types/`, `src/utils/`, `src/cli/`, `src/custom-actions/`, `src/debug/`, `scripts/`, `examples/`, `docs/`, `evals/`, and `assets/`).
+- Additional `AGENTS.md` files exist in key subdirectories (`src/`, `src/agent/`, `src/cdp/`, `src/context-providers/`, `src/browser-providers/`, `src/llm/`, `src/types/`, `src/utils/`, `src/cli/`, `src/custom-actions/`, `src/control-loop/`, `src/debug/`, `scripts/`, `examples/`, `docs/`, `evals/`, and `assets/`).
 - Apply root guidance everywhere, then apply the nearest directory `AGENTS.md` for local constraints.
 - Subdirectory files are additive and should refine local implementation details without contradicting root policy.
 
@@ -47,7 +48,7 @@
 
 ## Testing Guidelines
 - Place `*.test.ts` beside the code they cover or under `src/__tests__/`; mock browsers/CDP (`getCDPClient`, `resolveElement`) for unit tests unless running integration probes in `scripts/`.
-- Ensure new behavior has unit coverage plus a smoke scenario if it touches agent flows, DOM capture, or the CLI. Existing probes include `scripts/test-page-ai.ts`, `test-async.ts`, `test-page-iframes.ts`, and `test-variables.ts`.
+- Ensure new behavior has unit coverage plus a smoke scenario if it touches agent flows, DOM capture, or the CLI. Existing probes include `scripts/test-page-ai.ts`, `test-async.ts`, `test-page-iframes.ts`, `test-variables.ts`, and `test-control-loop.ts` (deterministic, browser-free loop mechanics).
 - Run `yarn test` before pushing and capture flaky seeds in the PR description. Use `scripts/run-webvoyager-eval.ts` or other `test-*.ts` probes for regression checks; record the command and seed/output in PR notes.
 
 ## Commit & Pull Request Guidelines

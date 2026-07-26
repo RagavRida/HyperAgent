@@ -36,6 +36,7 @@ View HyperAgent docs here: https://www.hyperbrowser.ai/docs/hyperagent/introduct
 - ☁️ **Cloud Ready** – Instantly scale to hundreds of sessions via [Hyperbrowser](https://app.hyperbrowser.ai/)
 - 🔌 **MCP Client** – Connect to tools like Composio for full workflows (e.g. writing web data to Google Sheets)
 - 📼 **Action Caching** – Record and replay workflows deterministically without LLM calls
+- 🔁 **Control Loops** – Convergence-style sense → decide → act orchestration with golden patterns, feedback files, and human review gates
 
 ## Quick Start
 
@@ -481,6 +482,64 @@ This produces a script using typed helper methods like `performClick()`, `perfor
 - **Flaky Test Debugging**: Compare XPath-based replay vs LLM-driven execution
 - **Cost Optimization**: Cache expensive multi-step workflows and replay deterministically
 - **Workflow Templates**: Save common flows (login, checkout) and replay across environments
+
+## 🔁 Control Loop
+
+Long-running agent work drifts without structure. `ControlLoop` borrows the control-loop paradigm from systems like thermostats and Kubernetes controllers — and from HumanLayer's agentic control-loop methodology for incremental code migration — and applies it to browser automation:
+
+- **Set point** – the desired end state the loop drives toward
+- **Sensor** – measures the current state and reports the gap: the work that _remains_ (an empty measurement = converged)
+- **Controller** – picks ONE small item per iteration and enforces flow-control guards (FIFO by default, fully customizable)
+- **Actuator** – applies the change, usually via `page.ai()` / `page.extract()`
+
+The loop keeps making incremental progress despite disturbances (the site changed, new items arrived), and three primitives keep a human **on** the loop:
+
+- **Golden patterns** — handwritten exemplars injected into actuator prompts via `buildLoopGuidance()`, so output follows your standards instead of the model's defaults
+- **Feedback file** — a version-controlled file re-read every iteration; reviewers steer future cycles without touching code
+- **Gates** — bounded flow control: refuse new work while previous output is unreviewed (the "one open PR per loop" rule), or dampen regressions
+
+```typescript
+import { HyperAgent, ControlLoop, buildLoopGuidance } from "@hyperbrowser/agent";
+
+const agent = new HyperAgent();
+
+const loop = new ControlLoop(agent, {
+  setPoint: "every queued row is processed",
+
+  // Sensor: measure the gap — the work that remains
+  sensor: async (ctx) => {
+    const page = await ctx.getPage();
+    await page.goto("https://example.com/queue", { waitUntil: "domcontentloaded" });
+    const { items } = await page.extract("list the unprocessed rows", RowsSchema);
+    return items;
+  },
+
+  // Actuator: apply exactly ONE small change, guided by golden patterns + feedback
+  actuator: async (item, ctx) => {
+    const page = await ctx.getPage();
+    await page.ai(`Process the row named "${item.name}".\n\n${buildLoopGuidance(ctx)}`);
+    return { success: true };
+  },
+
+  goldenPatterns: ["### Example of a correctly processed row\n..."],
+  feedback: { filePath: "./feedback.md" }, // humans steer the next iteration
+
+  flowControl: {
+    maxIterations: 20,
+    maxConsecutiveFailures: 3,
+    gate: async () =>
+      (await hasUnreviewedWork())
+        ? { proceed: false, action: "hold", reason: "previous output awaiting review" }
+        : { proceed: true },
+    holdPollMs: 10_000, // poll until a human approves
+  },
+});
+
+const result = await loop.run();
+console.log(result.status); // "converged" | "max_iterations" | "halted_by_gate" | ...
+```
+
+See [`examples/control-loop/hn-worklist`](examples/control-loop/hn-worklist/run-control-loop.ts) for a complete worked example — a Hacker News digest worklist with a pending-review gate and a live-editable feedback file — and `scripts/test-control-loop.ts` for the deterministic probe covering loop mechanics (no browser or LLM needed).
 
 ## CDP First
 
